@@ -21,7 +21,7 @@ Ayudar al usuario a consultar y operar **sus** empresas de Facturatum, con la co
 
 1. `listar_operaciones` con `modulo` (`invoices`, `received-invoices`, `clients`, `banking`, `accounting`, `tax-models`…) o `texto` («cobro factura»). Sin filtros devuelve la lista de módulos.
 2. `describir_operacion` antes de usar una operación por primera vez: dice qué hace, el permiso, los parámetros, el cuerpo con sus campos obligatorios y valores, y la forma de la respuesta. No adivines campos.
-3. `ejecutar_operacion` con `pathParams`, `query` y `body`. `confirmacion: true` solo si `irreversible` es `true` y el usuario lo ha aceptado en este turno.
+3. `ejecutar_operacion` con `pathParams`, `query` y `body`. `confirmacion: true` solo si `irreversible` es `true` (así se marca todo lo que pide confirmación) y el usuario lo ha aceptado en este turno.
 4. Si `describir_operacion` indica que admite `idempotencyKey`, envía un UUID nuevo por acción y repite **el mismo** si reintentas: así no se duplica.
 
 Formatos: fechas `AAAA-MM-DD`, importes en euros con punto decimal, porcentajes como número (`21` es 21 %). Los listados suelen ir paginados (`page` desde 0 y `size`): mira el total antes de decir que no hay más.
@@ -30,7 +30,7 @@ Formatos: fechas `AAAA-MM-DD`, importes en euros con punto decimal, porcentajes 
 
 No uses `ejecutar_operacion` para subir PDF. Máximo 10 MB; hace falta una conexión con escritura.
 
-1. **El usuario lo adjuntó en el chat (ChatGPT):** `subir_pdf_factura_recibida` con `file`.
+1. **Solo en ChatGPT, si el usuario lo adjuntó en el chat:** `subir_pdf_factura_recibida` con `file`. En otros asistentes ese campo no sirve: usa las opciones siguientes.
 2. **PDF pequeño** (Base64 de menos de unos 180 KB): `subir_pdf_factura_recibida` con `filename` y `contentBase64`.
 3. **PDF mayor, si puedes hacer peticiones HTTP:** `iniciar_subida_url_pdf_factura_recibida` y después POST del fichero a `uploadUrl` (multipart, campo `file`, o cuerpo `application/pdf`). El token va en la URL: no envíes el Bearer del conector ni compartas esa URL.
 4. **Si no puedes:** `iniciar_subida_pdf_factura_recibida` y `subir_parte_pdf_factura_recibida`, con trozos de 150 KB como máximo.
@@ -44,7 +44,7 @@ Adjuntos de una factura recibida: `GET /api/attachments` con `ownerType=RECEIVED
 | Respuesta | Qué hacer |
 |---|---|
 | `faltan_parametros`, `falta_body`, `validacion` | Corrige la llamada con lo que indica el mensaje. No la repitas igual. |
-| `confirmacion_requerida` | Explica la acción y pide permiso al usuario. |
+| `confirmacion_requerida` | Explica la acción y pide permiso al usuario. Si acepta, repítela con `confirmacion: true`. |
 | `solo_lectura` | La conexión solo consulta. El usuario puede reconectarla con permiso para modificar. |
 | `forbidden` | El rol del usuario no lo permite. Debe pedirlo al administrador de su empresa. |
 | `not_found` | No existe o no es de la empresa actual. |
