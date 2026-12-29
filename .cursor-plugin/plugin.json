@@ -1,6 +1,6 @@
 {
   "name": "facturatum",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Opera Facturatum (facturas, contactos, tesorería) desde Grok Bot vía MCP OAuth.",
   "author": {
     "name": "Politeia Soft"
